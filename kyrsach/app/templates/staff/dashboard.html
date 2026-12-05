@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% set page = "staff" %}
+{% block content %}
+<header class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <p class="eyebrow">РАБОЧЕЕ МЕСТО</p>
+    <h1>Заявления абитуриентов</h1>
+    <p class="lead-note mb-0">Поиск, проверка и обработка документов</p>
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-primary" id="show-create-card" type="button">Создать карточку</button>
+    {% if user.role.value in ['manager', 'admin'] %}
+    <button class="btn btn-outline-secondary" id="export-csv" type="button">Экспорт CSV</button>
+    <button class="btn btn-outline-secondary" id="export-xlsx" type="button">Экспорт XLSX</button>
+    {% endif %}
+  </div>
+</header>
+
+<section class="surface surface-pad" aria-label="Фильтры заявлений">
+  <form id="staff-filter-form">
+    <div class="filter-grid">
+      <div><label class="form-label" for="filter-q">ФИО</label><input class="form-control" id="filter-q" name="q" type="search"></div>
+      <div><label class="form-label" for="filter-phone">Телефон</label><input class="form-control" id="filter-phone" name="phone" type="search"></div>
+      <div><label class="form-label" for="staff-specialty-filter">Специальность</label><select class="form-select" name="specialty_id" id="staff-specialty-filter"><option value="">Все</option></select></div>
+      <div><label class="form-label" for="filter-status">Статус</label><select class="form-select" id="filter-status" name="application_status"><option value="">Все</option><option value="draft">Черновик</option><option value="submitted">Подано</option><option value="under_review">На проверке</option><option value="needs_correction">Доработка</option><option value="reserve">Резерв</option><option value="enrolled">Зачислен</option><option value="rejected">Отказ</option><option value="withdrawn">Отозвано</option></select></div>
+      <div><label class="form-label" for="filter-study">Форма обучения</label><select class="form-select" id="filter-study" name="study_form"><option value="">Все</option><option value="full_time">Очная</option><option value="part_time">Очно-заочная</option><option value="distance">Заочная</option></select></div>
+      <div><label class="form-label" for="filter-benefit">Льгота</label><select class="form-select" id="filter-benefit" name="has_benefit"><option value="">Любая</option><option value="true">Есть</option><option value="false">Нет</option></select></div>
+      <div><label class="form-label" for="filter-min-score">Баллы от</label><input class="form-control" id="filter-min-score" name="min_score" type="number" min="0"></div>
+      <div><label class="form-label" for="filter-max-score">Баллы до</label><input class="form-control" id="filter-max-score" name="max_score" type="number" min="0"></div>
+      <div><label class="form-label" for="filter-sort">Сортировка</label><select class="form-select" id="filter-sort" name="sort_by"><option value="score">По баллам</option><option value="name">По фамилии</option><option value="submitted_at">По дате подачи</option></select></div>
+      <div><label class="form-label" for="filter-order">Порядок</label><select class="form-select" id="filter-order" name="sort_order"><option value="desc">По убыванию</option><option value="asc">По возрастанию</option></select></div>
+      <div class="d-flex gap-2"><button class="btn btn-primary flex-grow-1" type="submit">Найти</button><button class="btn btn-outline-secondary" id="clear-filters" type="button">Сбросить</button></div>
+    </div>
+  </form>
+</section>
+
+<section id="card-create-panel" class="section-band d-none" aria-labelledby="create-card-heading">
+  <div class="section-heading"><h2 id="create-card-heading">Новая карточка</h2></div>
+  <form id="create-applicant-form" class="surface surface-pad">
+    <div class="row g-3">
+      <div class="col-md-4"><label class="form-label" for="create-email">Электронная почта</label><input class="form-control" id="create-email" name="email" type="email" maxlength="320" required></div>
+      <div class="col-md-4"><label class="form-label" for="create-password">Временный пароль</label><input class="form-control" id="create-password" name="temporary_password" type="password" minlength="10" maxlength="72" required></div>
+      <div class="col-md-4"><label class="form-label" for="create-phone">Телефон</label><input class="form-control" id="create-phone" name="phone" type="tel" maxlength="30"></div>
+      <div class="col-md-4"><label class="form-label" for="create-last-name">Фамилия</label><input class="form-control" id="create-last-name" name="last_name" maxlength="100" required></div>
+      <div class="col-md-4"><label class="form-label" for="create-first-name">Имя</label><input class="form-control" id="create-first-name" name="first_name" maxlength="100" required></div>
+      <div class="col-md-4"><label class="form-label" for="create-middle-name">Отчество</label><input class="form-control" id="create-middle-name" name="middle_name" maxlength="100"></div>
+    </div>
+    <div class="d-flex justify-content-end mt-3"><button class="btn btn-primary" type="submit">Создать абитуриента</button></div>
+  </form>
+</section>
+
+<div class="staff-workspace section-band">
+  <section aria-labelledby="results-heading">
+    <div class="section-heading"><h2 id="results-heading">Результаты</h2><span class="mini-label" id="staff-result-count"></span></div>
+    <div class="surface table-responsive">
+      <table class="table">
+        <thead><tr><th>Абитуриент</th><th>Специальность</th><th>Баллы</th><th>Статус</th><th></th></tr></thead>
+        <tbody id="staff-rows"><tr><td colspan="5" class="empty-state">Загрузка…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center mt-3">
+      <button class="btn btn-outline-secondary btn-sm" id="page-prev" type="button">Назад</button>
+      <span class="mini-label" id="page-indicator"></span>
+      <button class="btn btn-outline-secondary btn-sm" id="page-next" type="button">Далее</button>
+    </div>
+  </section>
+
+</div>
+
+<div class="modal fade" id="applicant-detail-modal" tabindex="-1" aria-labelledby="applicant-detail-modal-title" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="applicant-detail-modal-title">Карточка абитуриента</h2>
+        <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+      </div>
+      <div id="applicant-detail" class="modal-body" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<div class="staff-tools section-band">
+  <section aria-labelledby="import-heading">
+    <div class="section-heading"><h2 id="import-heading">Импорт</h2></div>
+    <form id="import-form" class="surface surface-pad">
+      <div class="d-flex flex-wrap align-items-end gap-3">
+        <div class="flex-grow-1"><span class="form-label d-block">Файл CSV или XLSX</span><div class="file-picker"><label class="btn btn-outline-secondary" for="import-file">Выбрать файл</label><span id="import-file-name" class="file-name">Файл не выбран</span><input class="visually-hidden" id="import-file" name="file" type="file" accept=".csv,.xlsx" aria-required="true"></div></div>
+        <a class="btn btn-outline-secondary" href="/staff/imports/template">Шаблон CSV</a>
+        <button class="btn btn-primary" type="submit">Предпросмотр</button>
+        <button class="btn btn-outline-secondary" id="confirm-import" type="button" disabled>Подтвердить импорт</button>
+      </div>
+      <div id="import-preview" class="mt-3"></div>
+    </form>
+  </section>
+
+  {% if user.role.value in ['manager', 'admin'] %}
+  <section aria-labelledby="rating-heading">
+    <div class="section-heading"><h2 id="rating-heading">Рейтинг</h2></div>
+    <form id="rating-form" class="surface surface-pad">
+      <div class="row g-3 align-items-end">
+        <div class="col-lg-5"><label class="form-label" for="rating-specialty">Специальность</label><select class="form-select" name="specialty_id" id="rating-specialty" required></select></div>
+        <div class="col-lg-3"><label class="form-label" for="rating-form-study">Форма обучения</label><select class="form-select" name="study_form" id="rating-form-study" required></select></div>
+        <div class="col-lg-2"><label class="form-label" for="rating-basis">Основа</label><select class="form-select" name="basis" id="rating-basis" required></select></div>
+        <div class="col-lg-2"><button class="btn btn-primary w-100" type="submit">Показать</button></div>
+      </div>
+      <div id="rating-results" class="table-responsive mt-3"></div>
+    </form>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

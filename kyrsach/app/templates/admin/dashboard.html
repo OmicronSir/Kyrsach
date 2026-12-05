@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% set page = "admin" %}
+{% block content %}
+<header class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <p class="eyebrow">НАСТРОЙКИ СИСТЕМЫ</p>
+    <h1>Администрирование</h1>
+    <p class="lead-note mb-0">Пользователи, роли и планы приёма</p>
+  </div>
+</header>
+
+<section aria-labelledby="users-heading">
+  <div class="section-heading"><h2 id="users-heading">Пользователи</h2></div>
+  <form id="admin-user-create" class="surface surface-pad mb-3">
+    <h3 class="mb-3">Новая учётная запись</h3>
+    <div class="row g-3 align-items-end">
+      <div class="col-md-4"><label class="form-label" for="admin-user-email">Электронная почта</label><input class="form-control" id="admin-user-email" name="email" type="email" maxlength="320" required></div>
+      <div class="col-md-4"><label class="form-label" for="admin-user-password">Пароль</label><input class="form-control" id="admin-user-password" name="password" type="password" minlength="10" maxlength="72" required></div>
+      <div class="col-md-2"><label class="form-label" for="admin-user-role">Роль</label><select class="form-select" id="admin-user-role" name="role" required><option value="applicant">Абитуриент</option><option value="secretary">Секретарь</option><option value="reviewer">Проверяющий</option><option value="manager">Руководитель</option><option value="admin">Администратор</option></select></div>
+      <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Создать</button></div>
+    </div>
+  </form>
+  <form id="admin-user-filter" class="filter-grid mb-3">
+    <div><label class="form-label" for="admin-user-query">Электронная почта</label><input class="form-control" id="admin-user-query" name="q" type="search"></div>
+    <div><label class="form-label" for="admin-user-filter-role">Роль</label><select class="form-select" id="admin-user-filter-role" name="role"><option value="">Все</option><option value="applicant">Абитуриент</option><option value="secretary">Секретарь</option><option value="reviewer">Проверяющий</option><option value="manager">Руководитель</option><option value="admin">Администратор</option></select></div>
+    <div><label class="form-label" for="admin-user-active">Состояние</label><select class="form-select" id="admin-user-active" name="is_active"><option value="">Все</option><option value="true">Активные</option><option value="false">Отключённые</option></select></div>
+    <div><button class="btn btn-outline-secondary w-100" type="submit">Найти</button></div>
+  </form>
+  <div class="surface table-responsive">
+    <table class="table"><thead><tr><th>Электронная почта</th><th>Роль</th><th>Состояние</th><th></th></tr></thead><tbody id="admin-user-rows"><tr><td colspan="4" class="empty-state">Загрузка…</td></tr></tbody></table>
+  </div>
+</section>
+
+<section class="section-band" aria-labelledby="specialties-heading">
+  <div class="section-heading"><h2 id="specialties-heading">Специальности</h2></div>
+  <form id="specialty-create" class="surface surface-pad mb-3">
+    <h3 class="mb-3">Новая специальность</h3>
+    <div class="row g-3 align-items-end">
+      <div class="col-md-3"><label class="form-label" for="specialty-code">Код</label><input class="form-control" id="specialty-code" name="code" maxlength="30" required></div>
+      <div class="col-md-5"><label class="form-label" for="specialty-name">Название</label><input class="form-control" id="specialty-name" name="name" maxlength="255" required></div>
+      <div class="col-md-2"><label class="form-label" for="specialty-forms">Формы обучения</label><select class="form-select" id="specialty-forms" name="study_forms" multiple size="3"><option value="full_time">Очная</option><option value="part_time">Очно-заочная</option><option value="distance">Заочная</option></select></div>
+      <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Добавить</button></div>
+    </div>
+  </form>
+  <div class="surface table-responsive"><table class="table"><thead><tr><th>Код</th><th>Название</th><th>Формы</th><th>Состояние</th><th></th></tr></thead><tbody id="specialty-rows"><tr><td colspan="5" class="empty-state">Загрузка…</td></tr></tbody></table></div>
+  <form id="specialty-forms-update" class="surface surface-pad mt-3">
+    <h3 class="mb-3">Формы обучения</h3>
+    <div class="row g-3 align-items-end">
+      <div class="col-md-5"><label class="form-label" for="forms-specialty">Специальность</label><select class="form-select" id="forms-specialty" name="specialty_id" required></select></div>
+      <div class="col-md-5"><label class="form-label" for="forms-list">Доступные формы</label><select class="form-select" id="forms-list" name="study_forms" multiple size="3"><option value="full_time">Очная</option><option value="part_time">Очно-заочная</option><option value="distance">Заочная</option></select></div>
+      <div class="col-md-2"><button class="btn btn-outline-secondary w-100" type="submit">Сохранить формы</button></div>
+    </div>
+  </form>
+</section>
+
+<section class="section-band" aria-labelledby="plans-heading">
+  <div class="section-heading"><h2 id="plans-heading">Планы приёма</h2></div>
+  <form id="plan-create" class="surface surface-pad mb-3">
+    <div class="row g-3 align-items-end">
+      <div class="col-lg-4"><label class="form-label" for="plan-specialty">Специальность</label><select class="form-select" id="plan-specialty" name="specialty_id" required></select></div>
+      <div class="col-lg-3"><label class="form-label" for="plan-study">Форма обучения</label><select class="form-select" id="plan-study" name="study_form" required></select></div>
+      <div class="col-lg-2"><label class="form-label" for="plan-basis">Основа</label><select class="form-select" id="plan-basis" name="basis" required><option value="budget">Бюджет</option><option value="paid">Платно</option></select></div>
+      <div class="col-lg-1"><label class="form-label" for="plan-seats">Места</label><input class="form-control" id="plan-seats" name="seats" type="number" min="0" max="100000" required></div>
+      <div class="col-lg-2"><button class="btn btn-primary w-100" type="submit">Добавить план</button></div>
+    </div>
+  </form>
+  <div class="surface table-responsive"><table class="table"><thead><tr><th>Специальность</th><th>Форма</th><th>Основа</th><th>Места</th><th></th></tr></thead><tbody id="plan-rows"><tr><td colspan="5" class="empty-state">Загрузка…</td></tr></tbody></table></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/admin.js" defer></script>
+{% endblock %}

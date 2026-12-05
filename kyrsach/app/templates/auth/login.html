@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% set page = "auth" %}
+{% block content %}
+<section class="auth-shell" aria-labelledby="page-title">
+  <div class="auth-rule"></div>
+  <p class="eyebrow">ВХОД В СИСТЕМУ</p>
+  <h1 id="page-title">С возвращением</h1>
+  <p class="text-secondary mb-4">Войдите в личный кабинет приёмной комиссии.</p>
+  <div class="alert alert-danger d-none" id="form-error" role="alert"></div>
+  <form action="/auth/login" method="post" id="auth-form" novalidate>
+    <div class="mb-3">
+      <label class="form-label" for="email">Электронная почта</label>
+      <input class="form-control" id="email" name="email" type="email" autocomplete="email" required maxlength="320">
+    </div>
+    <div class="mb-4">
+      <label class="form-label" for="password">Пароль</label>
+      <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn btn-primary w-100" type="submit">Войти</button>
+  </form>
+  <p class="auth-foot">Ещё нет учётной записи? <a href="/auth/register">Зарегистрироваться</a></p>
+</section>
+{% endblock %}

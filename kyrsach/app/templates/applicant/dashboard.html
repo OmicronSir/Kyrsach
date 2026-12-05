@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% set page = "applicant" %}
+{% block content %}
+<header class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p>
+    <h1>Карточка абитуриента</h1>
+    <p class="lead-note mb-0">Заявления, документы и личные данные</p>
+  </div>
+  <div class="surface summary-strip">
+    <span class="mini-label">Текущий статус</span>
+    <span class="status-badge status-draft" id="current-status">Загрузка…</span>
+  </div>
+</header>
+
+<section class="section-band" aria-labelledby="applications-heading">
+  <div class="section-heading">
+    <h2 id="applications-heading">Заявления</h2>
+    <span class="mini-label" id="application-count"></span>
+  </div>
+  <div class="surface table-responsive">
+    <table class="table">
+      <thead><tr><th>Приоритет</th><th>Специальность</th><th>Форма и основа</th><th>Статус</th><th>Действие</th></tr></thead>
+      <tbody id="application-rows"><tr><td colspan="5" class="empty-state">Загрузка…</td></tr></tbody>
+    </table>
+  </div>
+  <form id="application-form" class="surface surface-pad mt-3">
+    <h3 class="mb-3">Новое заявление</h3>
+    <div class="row g-3 align-items-end">
+      <div class="col-md-5"><label class="form-label" for="specialty_id">Специальность</label><select class="form-select" name="specialty_id" id="specialty_id" required></select></div>
+      <div class="col-md-3"><label class="form-label" for="study_form">Форма обучения</label><select class="form-select" name="study_form" id="study_form" required></select></div>
+      <div class="col-md-2"><label class="form-label" for="basis">Основа</label><select class="form-select" name="basis" id="basis" required></select></div>
+      <div class="col-md-2"><label class="form-label" for="priority">Приоритет</label><input class="form-control" name="priority" id="priority" type="number" min="1" max="20" value="1" required></div>
+      <div class="col-12"><button class="btn btn-primary" type="submit">Создать заявление</button></div>
+    </div>
+  </form>
+</section>
+
+<div class="two-col section-band">
+  <section aria-labelledby="profile-heading">
+    <div class="section-heading"><h2 id="profile-heading">Личные и паспортные данные</h2></div>
+    <form id="profile-form" class="surface surface-pad">
+      <div class="row g-3">
+        <div class="col-sm-4"><label class="form-label" for="last_name">Фамилия</label><input class="form-control" id="last_name" name="last_name" maxlength="100"></div>
+        <div class="col-sm-4"><label class="form-label" for="first_name">Имя</label><input class="form-control" id="first_name" name="first_name" maxlength="100"></div>
+        <div class="col-sm-4"><label class="form-label" for="middle_name">Отчество</label><input class="form-control" id="middle_name" name="middle_name" maxlength="100"></div>
+        <div class="col-sm-6"><label class="form-label" for="birth_date">Дата рождения</label><input class="form-control" id="birth_date" name="birth_date" type="date"></div>
+        <div class="col-sm-6"><label class="form-label" for="birth_place">Место рождения</label><input class="form-control" id="birth_place" name="birth_place" maxlength="255"></div>
+        <div class="col-sm-6"><label class="form-label" for="gender">Пол</label><select class="form-select" id="gender" name="gender"><option value="">Не указан</option><option value="Женский">Женский</option><option value="Мужской">Мужской</option></select></div>
+        <div class="col-sm-6"><label class="form-label" for="citizenship">Гражданство</label><input class="form-control" id="citizenship" name="citizenship" maxlength="100"></div>
+        <div class="col-sm-4"><label class="form-label" for="passport_series">Серия паспорта</label><input class="form-control" id="passport_series" name="passport_series" maxlength="10"></div>
+        <div class="col-sm-4"><label class="form-label" for="passport_number">Номер паспорта</label><input class="form-control" id="passport_number" name="passport_number" maxlength="20"></div>
+        <div class="col-sm-4"><label class="form-label" for="passport_department_code">Код подразделения</label><input class="form-control" id="passport_department_code" name="passport_department_code" maxlength="20"></div>
+        <div class="col-sm-8"><label class="form-label" for="passport_issued_by">Кем выдан</label><input class="form-control" id="passport_issued_by" name="passport_issued_by" maxlength="2000"></div>
+        <div class="col-sm-4"><label class="form-label" for="passport_issue_date">Дата выдачи</label><input class="form-control" id="passport_issue_date" name="passport_issue_date" type="date"></div>
+        <div class="col-sm-6"><label class="form-label" for="snils">СНИЛС</label><input class="form-control" id="snils" name="snils" placeholder="000-000-000 00" maxlength="20"></div>
+        <div class="col-sm-6"><label class="form-label" for="phone">Телефон</label><input class="form-control" id="phone" name="phone" type="tel" maxlength="30"></div>
+        <div class="col-12"><label class="form-label" for="contact_email">Электронная почта для связи</label><input class="form-control" id="contact_email" name="contact_email" type="email" maxlength="320"></div>
+        <div class="col-12"><label class="form-label" for="registration_address">Адрес регистрации</label><textarea class="form-control" id="registration_address" name="registration_address" rows="2" maxlength="2000"></textarea></div>
+        <div class="col-12"><div class="form-check"><input class="form-check-input" name="address_same_as_registration" type="checkbox" id="address_same"><label class="form-check-label" for="address_same">Адрес проживания совпадает</label></div></div>
+        <div class="col-12" id="residential-address-wrap"><label class="form-label" for="residential_address">Адрес проживания</label><textarea class="form-control" id="residential_address" name="residential_address" rows="2" maxlength="2000"></textarea></div>
+        <div class="col-sm-6"><label class="form-label" for="education_document">Документ об образовании</label><input class="form-control" id="education_document" name="education_document" maxlength="255"></div>
+        <div class="col-sm-6"><label class="form-label" for="educational_institution">Учебное заведение</label><input class="form-control" id="educational_institution" name="educational_institution" maxlength="255"></div>
+        <div class="col-sm-6"><label class="form-label" for="graduation_year">Год окончания</label><input class="form-control" id="graduation_year" name="graduation_year" type="number" min="1900" max="2100"></div>
+      </div>
+      <div class="d-flex justify-content-end mt-4"><button class="btn btn-primary" type="submit">Сохранить данные</button></div>
+    </form>
+  </section>
+
+  <div>
+    <section aria-labelledby="documents-heading">
+      <div class="section-heading"><h2 id="documents-heading">Документы</h2></div>
+      <div class="surface table-responsive">
+        <table class="table">
+          <thead><tr><th>Документ</th><th>Статус</th><th></th></tr></thead>
+          <tbody id="document-rows"><tr><td colspan="3" class="empty-state">Загрузка…</td></tr></tbody>
+        </table>
+      </div>
+      <form id="document-form" class="surface surface-pad mt-3" enctype="multipart/form-data">
+        <h3 class="mb-3">Загрузить документ</h3>
+        <div class="mb-3"><label class="form-label" for="document_type">Тип документа</label><input class="form-control" id="document_type" name="document_type" maxlength="100" required placeholder="Например, паспорт"></div>
+        <div class="mb-3"><label class="form-label" for="document-application">К заявлению</label><select class="form-select" name="application_id" id="document-application"><option value="">Без привязки</option></select></div>
+        <div class="mb-3"><label class="form-label d-block" for="document-file">Файл: PDF, JPG или PNG, до 5 МБ</label><div class="file-picker"><label class="btn btn-outline-secondary" for="document-file">Выбрать файл</label><span id="document-file-name" class="file-name">Файл не выбран</span><input class="visually-hidden" id="document-file" name="file" type="file" accept=".pdf,.jpg,.png" aria-required="true"></div></div>
+        <button class="btn btn-primary" type="submit">Загрузить</button>
+      </form>
+    </section>
+
+    <section class="section-band" aria-labelledby="scores-heading">
+      <div class="section-heading"><h2 id="scores-heading">Баллы ЕГЭ</h2></div>
+      <form id="scores-form" class="surface surface-pad">
+        <div id="score-list"></div>
+        <div class="score-row mt-3">
+          <input class="form-control" id="score-subject" aria-label="Предмет ЕГЭ" placeholder="Предмет" maxlength="100">
+          <input class="form-control" id="score-value" aria-label="Результат по предмету" type="number" min="0" max="100" placeholder="Баллы">
+          <button class="btn btn-outline-secondary" type="button" id="add-score">Добавить</button>
+        </div>
+        <button class="btn btn-primary mt-2" type="submit">Сохранить баллы</button>
+      </form>
+    </section>
+
+    <section class="section-band" aria-labelledby="benefits-heading">
+      <div class="section-heading"><h2 id="benefits-heading">Льготы и достижения</h2></div>
+      <div id="benefit-list" class="mb-3"></div>
+      <form id="benefit-form" class="surface surface-pad">
+        <label class="form-label" for="benefit-category">Категория</label>
+        <select class="form-select mb-3" name="category" id="benefit-category" required>
+          <option value="">Выберите категорию</option><option>Целевой приём</option><option>Олимпиада</option><option>Сирота</option><option>Инвалидность</option><option>Иное</option>
+        </select>
+        <label class="form-label" for="benefit-details">Дополнительные сведения</label>
+        <textarea class="form-control mb-3" name="details" id="benefit-details" rows="2" maxlength="2000"></textarea>
+        <button class="btn btn-outline-secondary" type="submit">Добавить льготу</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}
